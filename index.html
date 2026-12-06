@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сезон 1: справочник по дням</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Тёмная тема по выбору. Главный экран: кнопки дней. Экран дня: инструкция, кнопка картинки, возврат назад */
+:root{--bg:#121417;--panel:#1A1E22;--line:#2B3036;--text:#C9CEC6;--strong:#F4F6F1;--muted:#A9B0A6;--accent:#7FD43A;--warn:#FFB454;
+--display:Oswald,"Arial Narrow",Impact,sans-serif;--body:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:400 17px/1.5 var(--body)}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 56px}
+h1,h2,h3,p,ul{margin:0;padding:0}
+b{font-weight:600;color:var(--strong)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--strong);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:#121417;font:600 16px/1 var(--body);cursor:pointer;text-decoration:none}
+.btn.ghost{background:var(--panel);border-color:var(--line);color:var(--strong)}
+.btn:disabled{opacity:.6}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{padding:28px 0 20px}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.08em;color:var(--muted)}
+h1{font:700 40px/1.1 var(--display);text-transform:uppercase;color:var(--strong);text-wrap:balance;margin-top:4px}
+.lead{margin-top:8px;color:var(--muted);font-size:16px}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;flex-direction:column;gap:2px;padding:14px 44px 14px 16px;border-radius:14px;background:var(--panel);border:1px solid var(--line);text-decoration:none;position:relative}
+.item::after{content:"";position:absolute;right:18px;top:50%;width:10px;height:10px;border-right:2px solid var(--accent);border-top:2px solid var(--accent);transform:translateY(-50%) rotate(45deg)}
+.item .n{font:700 26px/1.1 var(--display);text-transform:uppercase;color:var(--accent)}
+.item .s{font-size:15px;line-height:1.35;color:var(--text)}
+</style>
+<main id="home">
+<header class="top">
+<div class="eyebrow">СЕЗОН 1 · НЕДЕЛЯ 1</div>
+<h1>Справочник по дням</h1>
+<p class="lead">Выберите день, чтобы открыть инструкцию.</p>
+</header>
+<nav id="list" class="list" aria-label="Дни сезона"></nav>
+</main>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+.day{padding:24px 0 8px;display:flex;flex-direction:column;gap:20px}
+.day h2{font:700 44px/1 var(--display);text-transform:uppercase;color:var(--accent)}
+.task{background:var(--accent);color:#121417;border-radius:14px;padding:16px 18px}
+.task span{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;margin-bottom:4px}
+.task p{font:600 22px/1.25 var(--display);text-wrap:balance}
+.task small{display:block;margin-top:4px;font-size:15px;font-weight:500}
+.group{display:flex;flex-direction:column;gap:10px}
+.group h3{display:flex;align-items:center;gap:12px;font:600 19px/1.2 var(--display);text-transform:uppercase;color:var(--strong)}
+.group h3::after{content:"";flex:1;height:1px;background:var(--line)}
+.group ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+.group li{position:relative;padding-left:20px}
+.group li::before{content:"";position:absolute;left:0;top:.6em;width:7px;height:7px;background:var(--accent)}
+.group.new h3{color:var(--warn)}
+.group.new li::before{background:var(--warn)}
+</style>
+<main id="day" hidden>
+<div class="bar">
+<a class="btn ghost" href="#home">← Все дни</a>
+<button class="btn" id="make" type="button">Скачать картинкой</button>
+</div>
+<div class="day" id="content"></div>
+</main>
+
+</div>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:10;background:var(--bg);overflow:auto;padding:16px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.sheet .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.sheet img{max-width:100%;width:420px;height:auto;border:1px solid var(--line);border-radius:10px}
+.sheet p{font-size:14px;color:var(--muted);text-align:center}
+</style>
+<div class="sheet" id="sheet" hidden>
+<div class="row">
+<button class="btn" id="save" type="button">Сохранить на телефон</button>
+<button class="btn ghost" id="close" type="button">Закрыть</button>
+</div>
+<p>Если кнопка не сработала, удерживайте картинку и выберите «Сохранить».</p>
+<img id="pic" alt="Инструкция дня картинкой">
+</div>
+
+<script>
+(function(){
+var R='Радар';
+var S='Делайте то же, что во 2-й день: пройдите событие (что отвечать — неважно), в конце дадут много кристаллов.';
+var K='Кристаллы сразу вкладывайте в заводы. Улучшайте все заводы поровну, по кругу.';
+function radar(first){return {t:R,items:[first,S,K]}}
+var DAYS=[
+{task:'Построить 4 завода урановых кристаллов',note:'5-й завод — если есть пропуск',groups:[
+{t:'Заводы',items:['<b>Поднимите завод до 5 уровня</b> — откроется следующий.','Когда построены все 4, <b>улучшайте их поровну</b>. Качать один до максимума невыгодно.','Улучшайте <b>лабораторию</b> — она повышает сопротивление вирусу.']},
+{t:'Класс',items:['<b>Начните с Инженера.</b> Навык «Ускорить производство» — до максимума, включайте раз в сутки.','<b>На 20 уровне класса</b> смените его на Воина и качайте «Стойкость».','<b>Навыки Воина до 10 уровня</b> по порядку: Знание поля боя 1 → Удачная охота → Знание поля боя 2 → Боевое неистовство.']},
+{t:'Бой',items:['Если зомби требует <b>сопротивление вирусу вдвое выше вашего</b> — победить его невозможно. Не нападайте.','В общей атаке у всех считается <b>сопротивление лидера</b> — того, кто её собрал.','Первым за день убейте <b>наблюдателя максимального уровня (190)</b> — дадут больше кристаллов. Зовите на помощь тех, кто онлайн.','Для захвата первого оплота нужна <b>лаборатория 11 уровня</b>.']},
+{t:'Заражение',items:['<b>Задание на заражение:</b> сами бейте зомби, пока заражение не дойдёт до 100, — будет взрыв.','Заразиться без траты энергии можно на <b>Гигантском захватчике</b>.','<b>Событие «Облучённая земля»</b> (1 час): взорвитесь сами и заразите 5 баз вокруг.']},
+{t:'Не забыть',w:1,items:['В <b>«Готовности к миссии»</b> раз в день меняйте этап на стройку — за неё дадут сундуки.','<b>Купон возвращения найма героя не тратьте</b> — он нужен для сезонных заданий.','Новые места добычи пишите <b>в чат альянса</b>. Важнее всего нефть и кристаллы.','Опыт класса каждый день можно получать на <b>мировом боссе</b>.']}]},
+{task:'Пройти в радаре событие «Падение полицейского участка»',groups:[
+{t:R,items:['Сразу зайдите в радар — там новое событие <b>«Падение полицейского участка»</b>.','Его нужно пройти <b>3 раза</b>. Что отвечать — неважно, в конце дают много кристаллов.','<b>Кристаллы сразу вкладывайте в заводы.</b> Улучшайте все заводы поровну, по кругу.']},
+{t:'Заметки',w:1,items:['<b>На осаде стало тяжелее</b> — учитывайте это.','Пока идёт зачистка зомби возле объектов, <b>развернуть войска на заражённой земле не получится</b>. Сначала зомби должны выйти с объектов.']}]},
+{task:'Пройти в радаре «Падение полицейского участка 2»',groups:[radar('Сразу зайдите в радар — там событие <b>«Падение полицейского участка 2»</b>.')]},
+{task:'Пройти в радаре «Падение полицейского участка 3»',groups:[radar('Сразу зайдите в радар — там событие <b>«Падение полицейского участка 3»</b>.'),
+{t:'Новое: винтовка Монро',w:1,items:['Открылось событие <b>«Тактическая винтовка Монро»</b> — это новая вкладка в карточке героя.','Если собираетесь улучшать винтовку — <b>не тратьте книги навыков в четверг</b>. Они пойдут на новые уровни навыков Монро.','В магазине мутантов появились <b>универсальные фрагменты</b> для этой винтовки.']}]},
+{task:'Пройти в радаре «Падение полицейского участка 4»',groups:[radar('Сразу зайдите в радар — там событие <b>«Падение полицейского участка 4»</b>.'),
+{t:'Новое: наём героев',w:1,items:['Через 6 дней можно будет <b>выбрать, какой набор из 10 фрагментов</b> дадут после 200 наймов.','Поэтому <b>в этот четверг карты найма не тратьте</b> — приберегите их.']}]},
+{task:'Пройти в радаре «Падение полицейского участка 5»',groups:[radar('Сразу зайдите в радар — там событие <b>«Падение полицейского участка 5»</b>.'),
+{t:'Новое: альянс',w:1,items:['На вкладке альянса открылся <b>«Сезонный вклад»</b> — через него можно раздавать сундуки участникам альянса.']}]},
+{task:'Пройти в радаре следующую часть «Падения полицейского участка»',groups:[radar('Сразу зайдите в радар — там очередная часть события <b>«Падение полицейского участка»</b>.'),
+{t:'Новое: обмен уровней героев',w:1,items:['На вкладке 1 сезона появился <b>обмен уровней героев</b>.','На старых серверах он почти не нужен: золотые герои там уже прокачаны <b>до 150 уровня</b>.']}]}
+];
+
+function $(id){return document.getElementById(id)}
+var home=$('home'),day=$('day'),content=$('content'),sheet=$('sheet'),pic=$('pic'),make=$('make'),cur=1,blob=null,url='';
+
+// Главный экран: по кнопке на каждый день
+var h='';
+DAYS.forEach(function(d,i){h+='<a class="item" href="#day-'+(i+1)+'"><span class="n">День '+(i+1)+'</span><span class="s">'+d.task+'</span></a>'});
+$('list').innerHTML=h;
+
+function renderDay(){
+  var d=DAYS[cur-1],s='<h2>День '+cur+'</h2><div class="task"><span>ГЛАВНАЯ ЗАДАЧА</span><p>'+d.task+'</p>'+(d.note?'<small>'+d.note+'</small>':'')+'</div>';
+  d.groups.forEach(function(g){s+='<div class="group'+(g.w?' new':'')+'"><h3>'+g.t+'</h3><ul>'+g.items.map(function(t){return '<li>'+t+'</li>'}).join('')+'</ul></div>'});
+  content.innerHTML=s;
+}
+function route(){
+  var m=/^#day-([1-7])$/.exec(location.hash);
+  sheet.hidden=true;
+  if(m){cur=+m[1];renderDay();home.hidden=true;day.hidden=false}else{home.hidden=false;day.hidden=true}
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);route();
+
+// Картинка дня рисуется прямо в браузере, 1080 пикселей в ширину
+var W=1080,P=64,X;
+function font(w,s,disp){return w+' '+s+'px '+(disp?'Oswald, "Arial Narrow", sans-serif':'Inter, system-ui, sans-serif')}
+function toks(s){
+  var out=[],parts=s.split('<b>'),sp=false;
+  function add(seg,b){var ws=seg.split(' ');for(var j=0;j<ws.length;j++){if(j>0)sp=true;if(ws[j]){out.push({t:ws[j],b:b,sp:sp});sp=false}}}
+  for(var i=0;i<parts.length;i++){if(i===0){add(parts[i],false)}else{var q=parts[i].split('</b>');add(q[0],true);add(q[1]||'',false)}}
+  return out;
+}
+function rich(s,x0,y,max,size,lh,draw,wb,cn,cb){
+  var t=toks(s),lx=0,i,j,k,cw;
+  X.font=font(400,size);var sw=X.measureText(' ').width;
+  for(i=0;i<t.length;i++){X.font=font(t[i].b?wb:400,size);t[i].w=X.measureText(t[i].t).width}
+  for(i=0;i<t.length;i++){k=t[i];
+    if(k.sp||i===0){cw=k.w;for(j=i+1;j<t.length&&!t[j].sp;j++)cw+=t[j].w;if(lx>0){if(lx+sw+cw>max){lx=0;y+=lh}else{lx+=sw}}}
+    if(draw){X.font=font(k.b?wb:400,size);X.fillStyle=k.b?cb:cn;X.fillText(k.t,x0+lx,y+(lh-size)/2)}
+    lx+=k.w}
+  return y+lh;
+}
+function wrap(s,x0,y,max,f,size,lh,color,draw){
+  var ws=s.split(' '),line='',i,t;X.font=f;
+  for(i=0;i<ws.length;i++){t=line?line+' '+ws[i]:ws[i];if(line&&X.measureText(t).width>max){if(draw){X.fillStyle=color;X.fillText(line,x0,y+(lh-size)/2)}y+=lh;line=ws[i]}else{line=t}}
+  if(draw){X.fillStyle=color;X.fillText(line,x0,y+(lh-size)/2)}
+  return y+lh;
+}
+function rr(x,y,w,hh,r){X.beginPath();X.moveTo(x+r,y);X.arcTo(x+w,y,x+w,y+hh,r);X.arcTo(x+w,y+hh,x,y+hh,r);X.arcTo(x,y+hh,x,y,r);X.arcTo(x,y,x+w,y,r);X.closePath()}
+function paint(n,draw){
+  var d=DAYS[n-1],cw=W-2*P,y=100,y2,tw;
+  X.textBaseline='top';
+  if(draw){X.fillStyle='#121417';X.fillRect(0,0,W,X.canvas.height);X.font=font(600,24);X.fillStyle='#A9B0A6';X.fillText('СЕЗОН 1',P,y);X.font=font(700,108,1);X.fillStyle='#7FD43A';X.fillText('ДЕНЬ '+n,P,y+44)}
+  y+=44+108+48;
+  y2=wrap(d.task,0,y+30+38,cw-68,font(600,44,1),44,54,'',false)+(d.note?44:0)+30;
+  if(draw){X.fillStyle='#7FD43A';rr(P,y,cw,y2-y,20);X.fill();X.font=font(700,24);X.fillStyle='#121417';X.fillText('ГЛАВНАЯ ЗАДАЧА',P+34,y+30);
+    var ye=wrap(d.task,P+34,y+30+38,cw-68,font(600,44,1),44,54,'#121417',true);
+    if(d.note){X.font=font(500,30);X.fillStyle='#121417';X.fillText(d.note,P+34,ye+6)}}
+  y=y2+52;
+  d.groups.forEach(function(g){
+    var title=g.t.toUpperCase(),col=g.w?'#FFB454':'#7FD43A';
+    X.font=font(600,36,1);tw=X.measureText(title).width;
+    if(draw){X.fillStyle=g.w?'#FFB454':'#F4F6F1';X.fillText(title,P,y+4);X.fillStyle='#2B3036';X.fillRect(P+tw+16,y+21,cw-tw-16,2)}
+    y+=44+18;
+    g.items.forEach(function(t){if(draw){X.fillStyle=col;X.fillRect(P,y+17,12,12)}y=rich(t,P+30,y,cw-30,34,46,draw,600,'#C9CEC6','#F4F6F1')+16});
+    y+=36;
+  });
+  return y+56;
+}
+function poster(n){
+  var c=document.createElement('canvas');X=c.getContext('2d');
+  c.width=W;c.height=Math.ceil(paint(n,false));X=c.getContext('2d');paint(n,true);
+  return c;
+}
+function fontsReady(){
+  if(!document.fonts||!document.fonts.load)return Promise.resolve();
+  var fs=['700 108px Oswald','600 44px Oswald','400 34px Inter','500 30px Inter','600 34px Inter','700 24px Inter'];
+  return Promise.all(fs.map(function(f){return document.fonts.load(f,'День 1 Aa')})).catch(function(){});
+}
+make.addEventListener('click',function(){
+  make.disabled=true;make.textContent='Готовлю картинку…';
+  fontsReady().then(function(){
+    poster(cur).toBlob(function(b){
+      blob=b;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);
+      pic.src=url;sheet.hidden=false;sheet.scrollTop=0;
+      make.disabled=false;make.textContent='Скачать картинкой';
+    },'image/png');
+  });
+});
+$('close').addEventListener('click',function(){sheet.hidden=true});
+$('save').addEventListener('click',function(){
+  var name='season1-day-'+cur+'.png',f=null,ua=navigator.userAgent;
+  var ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  try{f=new File([blob],name,{type:'image/png'})}catch(e){}
+  if(ios&&f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return}
+  var a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+});
+})();
+</script>
+</body>
+</html>
